@@ -387,10 +387,20 @@ settings.batches=750
 settings.inactive=250
 
 #Set up uniform distrobution of neutrons
-upperr=[reactr,reactr,height]
-lowerl=[-reactr,-reactr,0]
-uniform_dist = openmc.stats.Box(lowerl, upperr)
-settings.source = openmc.IndependentSource(space=uniform_dist,constraints={'fissionable': True})
+
+#Make a cylinder of equally distributed points
+settings.source = openmc.IndependentSource(
+    space=openmc.stats.CylindricalIndependent(
+        #Radius sets more points the further out it goes, to get an equal distrobution. (0 would be even across radius, 1 means the higher the radius, the more the points)
+        r=openmc.stats.PowerLaw(0.0, max_pin_r+pinr, 1.0),
+        #For all angles
+        phi=openmc.stats.Uniform(0.0, 2.0*np.pi),
+        #From 0 to height 
+        z=openmc.stats.Uniform(0.0, height),
+        origin=(0.0, 0.0, 0.0)),
+    constraints={'fissionable': True})
+#This allows us better fidelity sims, in exchange for some longer setup
+settings.source_rejection_fraction = 1e-3
 
 #Set up initial temp conditions
 settings.temperature = {'default': T,

@@ -26,10 +26,10 @@ for item in imgpath.iterdir():
 
 #Starting points
 start={
-"Temp":900,
+"Temp":1000,
 "Pressure":4,
 "Enrichment":90,
-"Thickness":30,
+"Thickness":80,
 "Radius":220,
 "Height":1000,
 "Pinr":2.5,
@@ -38,9 +38,9 @@ start={
 "Mincoolant":2,
 "Layout":"h",
 "Drumcount":6,
-"Drumdiamter":15,
-"Drumabsorberdiameter":13,
-"Drumabsorberinnerdiameter":11,
+"Drumdiameter":70,
+"Drumabsorberdiameter":64,
+"Drumabsorberinnerdiameter":25,
 "Drumrotation":0,
 "Geometryonly":False
 }
@@ -52,7 +52,7 @@ inc={
     "Pressure":None,
     "Enrichment":None,
     "Thickness":None,
-    "Radius":-5,
+    "Radius":None,
     "Height":None,
     "Pinr":None,
     "Fuelr":None,
@@ -60,19 +60,19 @@ inc={
     "Mincoolant":None,
     "Layout": None,
     "Drumcount":None,
-    "Drumdiamter":None,
+    "Drumdiameter":None,
     "Drumabsorberdiameter":None,
     "Drumabsorberinnerdiameter":None,
-    "Drumrotation":None,
+    "Drumrotation":36,
     "Geometryonly": None
 }
 
 #Count of times to iterate, meaning you will get count+1 results, as it does initial, then initial+one increment,+another increment, until it has added count increments. For count=10, it gives initial value, then 10 increments, for a total of 11 results, where starting conditions are trial #0
-count=10
+count=5
 
 
 #List of variables to iterate through
-vl=["Temp","Pressure","Enrichment","Thickness","Radius","Height","Pinr","Fuelr","Pinpitch","Mincoolant","Layout","Geometryonly"]
+vl=["Temp","Pressure","Enrichment","Thickness","Radius","Height","Pinr","Fuelr","Pinpitch","Mincoolant","Layout","Drumcount","Drumdiameter","Drumabsorberdiameter","Drumabsorberinnerdiameter","Drumrotation","Geometryonly"]
 
 vdict=dict(start)
 
@@ -89,7 +89,7 @@ argdict = {
     "Mincoolant":"-mc",
     "Layout":"-pl",
     "Drumcount":"-dc",
-    "Drumdiamter":"-dd",
+    "Drumdiameter":"-dd",
     "Drumabsorberdiameter":"-dad",
     "Drumabsorberinnerdiameter":"-daid",
     "Drumrotation":"-dr",

@@ -70,7 +70,7 @@ conditiongroup.add_argument("-go","--Geometryonly", type=str2bool, nargs='?',
                             const=True,default=False,help="Whether to run in geometry-only mode, where the model is produced, but not run")
 #Geometry arguments
 geometrygroup=parser.add_argument_group(title="Geometry",description="Geometry settings (cm), capitals matter here")
-geometrygroup.add_argument("-th","--Thickness",type=float,default=30,help="Thickness of the reflector surrounding the reactor, default 30")
+geometrygroup.add_argument("-th","--Thickness",type=float,default=80,help="Thickness of the reflector surrounding the reactor, default 30")
 geometrygroup.add_argument("-r","--Radius",type=float,default=220,help="Radius of the inner reactor cavity, default 220")
 geometrygroup.add_argument("-H","--Height",type=float,default=1000,help="Height of reactor to be tested, default 1000")
 geometrygroup.add_argument("-pr","--Pinr",type=float,default=2.5,help="Total radius of fuel pins, default 2.5")
@@ -81,9 +81,9 @@ geometrygroup.add_argument("-pl","--Pinlayout",default='h',choices=['h','s'],hel
 
 controlgroup=parser.add_argument_group(title="Controls",description="Controls settings, including geometry (cm), and positions (%)")
 controlgroup.add_argument("-dc","--Drumcount",type=int,default=6,help='Number of control drums')
-controlgroup.add_argument("-dd","--Drumdiameter",type=float,default=15,help='Diameter of Control Drums, default 15')
-controlgroup.add_argument("-dad","--Drumabsorberdiameter",type=float,default=13,help='Diameter of Absorber/reflector in control drum, default 13')
-controlgroup.add_argument("-daid","--Drumabsorberinnerdiameter",type=float,default=11,help='Inner diameter(minimum) of absorber, default 11')
+controlgroup.add_argument("-dd","--Drumdiameter",type=float,default=60,help='Diameter of Control Drums, default 15')
+controlgroup.add_argument("-dad","--Drumabsorberdiameter",type=float,default=50,help='Diameter of Absorber/reflector in control drum, default 13')
+controlgroup.add_argument("-daid","--Drumabsorberinnerdiameter",type=float,default=25,help='Inner diameter(minimum) of absorber, default 11')
 controlgroup.add_argument('-dr',"--Drumrotation",type=float,nargs='+',default=0,help='''Rotation(s) of Control Drums in degrees CCW, with 0 as absorber facing directly away from core. 
                                                                                         If one value is given, all drums rotated same amount, or give individual rotations sequentially for all drums.''')
 args=parser.parse_args()
@@ -234,7 +234,10 @@ if np.ndim(args.Drumrotation) == 0:
     rotations_deg = [float(args.Drumrotation)] * len(drum_centers)
 else:
     rotations_deg = [float(a) for a in args.Drumrotation]
-    assert len(rotations_deg) == len(drum_centers), "Drumrotation count must match dcount"
+    if len(rotations_deg) == 1:                      # broadcast single value to all drums
+        rotations_deg = rotations_deg * len(drum_centers)
+    assert len(rotations_deg) == len(drum_centers), (
+        f"Drumrotation count ({len(rotations_deg)}) must match dcount ({len(drum_centers)})")
 
 #Create OpenMC cells of the drums, by iterating through all bounds, and list of rotations
 Drum_cells = []
@@ -457,8 +460,8 @@ if not Go:
         #Send results to CSV
 
         #Setup arg list for use
-        argnames=["Temp","Pressure","Enrichment","Thickness","Radius","Height","Pinr","Fuelr","Pinpitch","Mincoolant","Pinlayout"]
-        argl=[args.Temp,args.Pressure,args.Enrichment,args.Thickness,args.Radius,args.Height,args.Pinr,args.Fuelr,args.Pinpitch,args.Mincoolant,args.Pinlayout]
+        argnames=["Temp","Pressure","Enrichment","Thickness","Radius","Height","Pinr","Fuelr","Pinpitch","Mincoolant","Pinlayout","Drumcount","Drumdiameter","Drumabsorberdiameter","Drumabsorberinnerdiameter","Drumrotation"]
+        argl=[args.Temp,args.Pressure,args.Enrichment,args.Thickness,args.Radius,args.Height,args.Pinr,args.Fuelr,args.Pinpitch,args.Mincoolant,args.Pinlayout,args.Drumcount,args.Drumdiameter,args.Drumabsorberdiameter,args.Drumabsorberinnerdiameter,args.Drumrotation]
         
         #Check if some results have already been recorded
         ps='report/results.csv'
@@ -508,8 +511,8 @@ if not Go:
         #If OpenMC fails, it will be recorded here
             
         #Setup arg list for use
-        argnames=["Temp","Pressure","Enrichment","Thickness","Radius","Height","Pinr","Fuelr","Pinpitch","Mincoolant","Pinlayout"]
-        argl=[args.Temp,args.Pressure,args.Enrichment,args.Thickness,args.Radius,args.Height,args.Pinr,args.Fuelr,args.Pinpitch,args.Mincoolant,args.Pinlayout]
+        argnames=["Temp","Pressure","Enrichment","Thickness","Radius","Height","Pinr","Fuelr","Pinpitch","Mincoolant","Pinlayout","Drumcount","Drumdiameter","Drumabsorberdiameter","Drumabsorberinnerdiameter","Drumrotation"]
+        argl=[args.Temp,args.Pressure,args.Enrichment,args.Thickness,args.Radius,args.Height,args.Pinr,args.Fuelr,args.Pinpitch,args.Mincoolant,args.Pinlayout,args.Drumcount,args.Drumdiameter,args.Drumabsorberdiameter,args.Drumabsorberinnerdiameter,args.Drumrotation]
         #Just like above for first part
         ps='report/results.csv'
         oe = Path(ps).exists() and Path(ps).stat().st_size > 0

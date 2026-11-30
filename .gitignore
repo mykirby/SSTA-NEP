@@ -15,6 +15,9 @@ reactor_design/Working_files/Core_geometry/Geo_tester/Code/**/*.png
 reactor_design/Working_files/Core_geometry/Geo_tester/Code/**/*.h5
 reactor_design/Working_files/Core_geometry/Geo_tester/Code/**/*.out
 reactor_design/Working_files/Core_geometry/Geo_tester/Code/**/*.csv
+reactor_design/Working_files/Core_geometry/Geo_tester/Code/**/*.vtk
+reactor_design/Working_files/**/*.vtk
+reactor_design/Working_files/**/*.out
 reactor_design/Working_files/Core_geometry/Geo_tester/Code/report/*.csv
 ._*
 .DS_Store

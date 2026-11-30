@@ -4,6 +4,9 @@
     <density value="10.92" units="g/cm3"/>
     <nuclide name="U235" ao="90"/>
     <nuclide name="U238" ao="10"/>
+    <nuclide name="O16" ao="199.52411999999998"/>
+    <nuclide name="O17" ao="0.0758"/>
+    <nuclide name="O18" ao="0.40008"/>
   </material>
   <material id="2">
     <density value="12.52" units="g/cm3"/>
@@ -11,7 +14,7 @@
     <nuclide name="Re185" wo="41.0"/>
   </material>
   <material id="3">
-    <density value="0.04462035841593078" units="g/cm3"/>
+    <density value="0.02021924388941765" units="g/cm3"/>
     <nuclide name="He3" ao="0.00014"/>
     <nuclide name="He4" ao="69.99986"/>
     <nuclide name="Xe124" ao="0.0285"/>
@@ -30,5 +33,41 @@
     <nuclide name="O16" ao="0.9976206"/>
     <nuclide name="O17" ao="0.000379"/>
     <nuclide name="O18" ao="0.0020004"/>
+  </material>
+  <material id="5">
+    <density value="2.37" units="g/cm3"/>
+    <nuclide name="B10" ao="4"/>
+    <nuclide name="C12" ao="0.988922"/>
+    <nuclide name="C13" ao="0.011078"/>
+  </material>
+  <material id="6" name="Inconel 718">
+    <density value="8.19" units="g/cm3"/>
+    <nuclide name="Ni58" wo="0.35278795280709696"/>
+    <nuclide name="Ni60" wo="0.1405738052209552"/>
+    <nuclide name="Ni61" wo="0.006212635197807729"/>
+    <nuclide name="Ni62" wo="0.02013281709330764"/>
+    <nuclide name="Ni64" wo="0.005292789680832517"/>
+    <nuclide name="Cr50" wo="0.007930004583164795"/>
+    <nuclide name="Cr52" wo="0.1590287884675572"/>
+    <nuclide name="Cr53" wo="0.01837981495548285"/>
+    <nuclide name="Cr54" wo="0.004661391993795167"/>
+    <nuclide name="Fe54" wo="0.01016200480087234"/>
+    <nuclide name="Fe56" wo="0.16542275180321242"/>
+    <nuclide name="Fe57" wo="0.0038886635046143456"/>
+    <nuclide name="Fe58" wo="0.0005265798913009059"/>
+    <nuclide name="Nb93" wo="0.051"/>
+    <nuclide name="Mo92" wo="0.004209567414118365"/>
+    <nuclide name="Mo94" wo="0.002697395514189008"/>
+    <nuclide name="Mo95" wo="0.0047101393167091445"/>
+    <nuclide name="Mo96" wo="0.00499960090540818"/>
+    <nuclide name="Mo97" wo="0.0029032786522591304"/>
+    <nuclide name="Mo98" wo="0.00743621170690422"/>
+    <nuclide name="Mo100" wo="0.003043806490411952"/>
+    <nuclide name="Ti46" wo="0.0007128085694198449"/>
+    <nuclide name="Ti47" wo="0.0006568004090875696"/>
+    <nuclide name="Ti48" wo="0.006646054703024111"/>
+    <nuclide name="Ti49" wo="0.0004978971484352276"/>
+    <nuclide name="Ti50" wo="0.00048643917003324564"/>
+    <nuclide name="Al27" wo="0.005"/>
   </material>
 </materials>

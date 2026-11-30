@@ -2,22 +2,30 @@
 <settings>
   <run_mode>eigenvalue</run_mode>
   <particles>10000</particles>
-  <batches>1500</batches>
+  <batches>750</batches>
   <inactive>250</inactive>
   <keff_trigger>
-    <threshold>0.0005</threshold>
+    <threshold>0.00045</threshold>
     <type>std_dev</type>
   </keff_trigger>
   <source type="independent" strength="1.0" particle="neutron">
-    <space type="box">
-      <parameters>-250 -250 0 250 250 1000</parameters>
+    <space type="cylindrical">
+      <r type="powerlaw" parameters="0.0 174.5 1.0"/>
+      <phi type="uniform" parameters="0.0 6.283185307179586"/>
+      <z type="uniform" parameters="0.0 1000"/>
     </space>
     <constraints>
       <fissionable>true</fissionable>
     </constraints>
   </source>
-  <temperature_default>553.15</temperature_default>
+  <trigger>
+    <active>true</active>
+    <max_batches>1500</max_batches>
+    <batch_interval>5</batch_interval>
+  </trigger>
+  <temperature_default>1000</temperature_default>
   <temperature_method>interpolation</temperature_method>
   <temperature_range>250.0 3000.0</temperature_range>
   <temperature_tolerance>1000.0</temperature_tolerance>
+  <source_rejection_fraction>0.001</source_rejection_fraction>
 </settings>

@@ -29,20 +29,21 @@ start={
 "Temp":1000,
 "Pressure":4,
 "Enrichment":90,
-"Thickness":80,
-"Radius":220,
+"Thickness":280,
+"Radius":190,
 "Height":1000,
 "Pinr":2.5,
-"Fuelr":60,
-"Pinpitch":7.5,
-"Mincoolant":2,
+"Fuelr":79.697,
+"Pinpitch":27,
+"Mincoolant":13.5,
 "Layout":"h",
-"Drumcount":6,
-"Drumdiameter":70,
-"Drumabsorberdiameter":64,
-"Drumabsorberinnerdiameter":25,
+"Drumcount":10,
+"Drumdiameter":165,
+"Drumabsorberdiameter":159,
+"Drumabsorberinnerdiameter":50,
 "Drumrotation":0,
-"Geometryonly":False
+"Drumcenterdistance":82.5,
+"Geometryonly":True
 }
 #Increments
 
@@ -63,16 +64,17 @@ inc={
     "Drumdiameter":None,
     "Drumabsorberdiameter":None,
     "Drumabsorberinnerdiameter":None,
-    "Drumrotation":36,
+    "Drumrotation":90,
+    "Drumcenterdistance":None,
     "Geometryonly": None
 }
 
 #Count of times to iterate, meaning you will get count+1 results, as it does initial, then initial+one increment,+another increment, until it has added count increments. For count=10, it gives initial value, then 10 increments, for a total of 11 results, where starting conditions are trial #0
-count=5
+count=2
 
 
 #List of variables to iterate through
-vl=["Temp","Pressure","Enrichment","Thickness","Radius","Height","Pinr","Fuelr","Pinpitch","Mincoolant","Layout","Drumcount","Drumdiameter","Drumabsorberdiameter","Drumabsorberinnerdiameter","Drumrotation","Geometryonly"]
+vl=["Temp","Pressure","Enrichment","Thickness","Radius","Height","Pinr","Fuelr","Pinpitch","Mincoolant","Layout","Drumcount","Drumdiameter","Drumabsorberdiameter","Drumabsorberinnerdiameter","Drumrotation","Drumcenterdistance","Geometryonly"]
 
 vdict=dict(start)
 
@@ -93,6 +95,7 @@ argdict = {
     "Drumabsorberdiameter":"-dad",
     "Drumabsorberinnerdiameter":"-daid",
     "Drumrotation":"-dr",
+    "Drumcenterdistance":"-dcd",
     "Geometryonly":"-go"
 }
 f=0
@@ -139,26 +142,27 @@ print(f"\nErrors were: {el}")
 
 #Save results
 n=1
-while True:
-        rfold=Path(f"report/run{n}")
-        if rfold.exists():
-            n+=1
-        else:
-            rfold.mkdir()
-            (rfold/"images").mkdir()
-            break
-startfold=Path('report')
-csvpath=Path('report/results.csv')
-startfoldimg=Path('report/images')
 if not start["Geometryonly"]:
-    shutil.copy(csvpath,rfold / csvpath.name)
-for item in startfoldimg.iterdir():
-    shutil.copy(item,rfold / "images" / item.name)
-try:
-    Path("report/images").mkdir(exist_ok=False)
-except:
-    pass
-print(f"Results saved in report/run{n}")
-        
+    while True:
+            rfold=Path(f"report/run{n}")
+            if rfold.exists():
+                n+=1
+            else:
+                rfold.mkdir()
+                (rfold/"images").mkdir()
+                break
+    startfold=Path('report')
+    csvpath=Path('report/results.csv')
+    startfoldimg=Path('report/images')
+    if not start["Geometryonly"]:
+        shutil.copy(csvpath,rfold / csvpath.name)
+    for item in startfoldimg.iterdir():
+        shutil.copy(item,rfold / "images" / item.name)
+    try:
+        Path("report/images").mkdir(exist_ok=False)
+    except:
+        pass
+    print(f"Results saved in report/run{n}")
+            
 
 

@@ -85,7 +85,8 @@ controlgroup.add_argument("-dd","--Drumdiameter",type=float,default=60,help='Dia
 controlgroup.add_argument("-dad","--Drumabsorberdiameter",type=float,default=50,help='Diameter of Absorber/reflector in control drum, default 13')
 controlgroup.add_argument("-daid","--Drumabsorberinnerdiameter",type=float,default=25,help='Inner diameter(minimum) of absorber, default 11')
 controlgroup.add_argument('-dr',"--Drumrotation",type=float,nargs='+',default=0,help='''Rotation(s) of Control Drums in degrees CCW, with 0 as absorber facing directly away from core. 
-                                                                                        If one value is given, all drums rotated same amount, or give individual rotations sequentially for all drums.''')
+                                                                                        If one value is given, all drums rotated same amount, or give individual rotations sequentially for all drums. Default, 0''')
+controlgroup.add_argument("-dcd","--Drumcenterdistance",type=float,default=40,help='Distance that drum centers should be from inner radius, default 50')
 args=parser.parse_args()
 
 # Setup variables
@@ -183,7 +184,8 @@ bottom = openmc.ZPlane(0, boundary_type='vacuum')
 hreg = -top & +bottom
 
 # Control Drums setup
-drumcr = reactr + (reflectthick / 2)
+drumdistance = args.Drumcenterdistance
+drumcr = reactr + drumdistance
 drum_centers = []
 drumpos = np.array([drumcr, 0.0, 0.0])
 

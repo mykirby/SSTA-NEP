@@ -65,14 +65,14 @@ inc={
     "Drumdiameter":None,
     "Drumabsorberdiameter":None,
     "Drumabsorberinnerdiameter":None,
-    "Drumrotation":10,
+    "Drumrotation":120,
     "Drumcenterdistance":None,
     "Geometryonly": None,
     "Makevtk":None
 }
 
 #Count of times to iterate, meaning you will get count+1 results, as it does initial, then initial+one increment,+another increment, until it has added count increments. For count=10, it gives initial value, then 10 increments, for a total of 11 results, where starting conditions are trial #0
-count=0
+count=3
 
 
 #List of variables to iterate through

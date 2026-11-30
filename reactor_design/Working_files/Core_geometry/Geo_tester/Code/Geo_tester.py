@@ -29,21 +29,21 @@ start={
 "Temp":1000,
 "Pressure":4,
 "Enrichment":90,
-"Thickness":280,
+"Thickness":200,
 "Radius":190,
 "Height":1000,
 "Pinr":2.5,
-"Fuelr":79.697,
-"Pinpitch":27,
-"Mincoolant":13.5,
+"Fuelr":74.9,
+"Pinpitch":22,
+"Mincoolant":15.5,
 "Layout":"h",
-"Drumcount":10,
-"Drumdiameter":165,
-"Drumabsorberdiameter":159,
+"Drumcount":9,
+"Drumdiameter":197.5,
+"Drumabsorberdiameter":191.5,
 "Drumabsorberinnerdiameter":50,
-"Drumrotation":0,
-"Drumcenterdistance":82.5,
-"Geometryonly":True
+"Drumrotation":10,
+"Drumcenterdistance":100,
+"Geometryonly":False
 }
 #Increments
 
@@ -64,13 +64,13 @@ inc={
     "Drumdiameter":None,
     "Drumabsorberdiameter":None,
     "Drumabsorberinnerdiameter":None,
-    "Drumrotation":90,
+    "Drumrotation":18,
     "Drumcenterdistance":None,
     "Geometryonly": None
 }
 
 #Count of times to iterate, meaning you will get count+1 results, as it does initial, then initial+one increment,+another increment, until it has added count increments. For count=10, it gives initial value, then 10 increments, for a total of 11 results, where starting conditions are trial #0
-count=2
+count=1
 
 
 #List of variables to iterate through
@@ -120,11 +120,11 @@ for n in range(count + 1):
             img_fold.mkdir(parents=True,exist_ok=True)
         except:
             pass
-        img_new=Path(f"report/images/plot{n}.png")
+        img_new=Path(f"report/images/plot{n+1}.png")
         shutil.copy(img,img_new)
-        print(f"Image saved as plot{n}.png")
+        print(f"Image saved as plot{n+1}.png")
     except Exception as error:
-        print(f"Run number {n} failed, continuing")
+        print(f"Run number {n+1} failed, continuing")
         print(f"Error was {error}")
         el.append((n, repr(error)))
         f+=1
@@ -134,7 +134,7 @@ dt=t2-t1
 #Calculate time
 m, s = divmod(dt, 60)
 h, m = divmod(m, 60)
-print(f"Completed {count} runs, with {f} failures")
+print(f"Completed {count+1} runs, with {f} failures")
 print(f"\nin {h} hours, {m} minutes, and {s} seconds")
 print(f"\nErrors were: {el}")
 

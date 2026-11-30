@@ -446,6 +446,9 @@ def recast(row):
 
 #Now run OpenMC if we are not running in Geometry-Only mode
 if not Go:
+    argnames=["Temp","Pressure","Enrichment","Thickness","Radius","Height","Pinr","Fuelr","Pinpitch","Mincoolant","Pinlayout","Drumcount","Drumdiameter","Drumabsorberdiameter","Drumabsorberinnerdiameter","Drumrotation"]
+    argl=[args.Temp,args.Pressure,args.Enrichment,args.Thickness,args.Radius,args.Height,args.Pinr,args.Fuelr,args.Pinpitch,args.Mincoolant,args.Pinlayout,args.Drumcount,args.Drumdiameter,args.Drumabsorberdiameter,args.Drumabsorberinnerdiameter,args.Drumrotation]
+    failed=False
     try:
         #Run the sim
         openmc.run(path_input="model.xml")
@@ -469,99 +472,67 @@ if not Go:
         k_per_gen = s.k_generation
         print("k-eff for each generation:", np.array2string(k_per_gen, precision=5, floatmode='fixed')) # pyright: ignore[reportArgumentType]
 
-        #Send results to CSV
 
-        #Setup arg list for use
-        argnames=["Temp","Pressure","Enrichment","Thickness","Radius","Height","Pinr","Fuelr","Pinpitch","Mincoolant","Pinlayout","Drumcount","Drumdiameter","Drumabsorberdiameter","Drumabsorberinnerdiameter","Drumrotation"]
-        argl=[args.Temp,args.Pressure,args.Enrichment,args.Thickness,args.Radius,args.Height,args.Pinr,args.Fuelr,args.Pinpitch,args.Mincoolant,args.Pinlayout,args.Drumcount,args.Drumdiameter,args.Drumabsorberdiameter,args.Drumabsorberinnerdiameter,args.Drumrotation]
+        #Data for new row
+        fl=[keff,keffdev]+argl
         
-        #Check if some results have already been recorded
-        ps='report/results.csv'
-        oe = Path(ps).exists() and Path(ps).stat().st_size > 0
-
-        #Open file either way
-        o=open(ps,'a+',newline='')
-
-        #Record the data
-        with o as file:
-            #Just means we can open it later in Excel
-            dialect='excel'
-
-            #Might be needed for post run calcs, but I haven't implemeneted those yet
-            vl=[]
-
-            #Setup
-            file.seek(0)
-
-            #Determine where to start
-            r=1
-            if oe:
-                #Read old data, move forward writer by one row
-                reader = csv.DictReader(file, dialect=dialect)
-                vl=[recast(row) for row in reader if row.get("Trial #")]
-                r = max((row["Trial #"] for row in vl if isinstance(row["Trial #"], int)), default=0) + 1
-            #Column headings
-            fnames=["Trial #","k_eff","dev"]+argnames
-            #Data for new row
-            fl=[r,keff,keffdev]+argl
-
-            #Create dict of values
-            vdict=dict(zip(fnames,fl))
-    
-            #Also add new data to list of values
-            vl.append(vdict)
-
-            #Setup file to be written to
-            writer = csv.DictWriter(f=file, dialect=dialect,fieldnames=fnames)
-
-            #If making from scratch, write the Column Headings
-            if not oe:
-                writer.writeheader()
-            #Write data
-            writer.writerow(vdict)
     except Exception as error:
         #If OpenMC fails, it will be recorded here
-            
-        #Setup arg list for use
-        argnames=["Temp","Pressure","Enrichment","Thickness","Radius","Height","Pinr","Fuelr","Pinpitch","Mincoolant","Pinlayout","Drumcount","Drumdiameter","Drumabsorberdiameter","Drumabsorberinnerdiameter","Drumrotation"]
-        argl=[args.Temp,args.Pressure,args.Enrichment,args.Thickness,args.Radius,args.Height,args.Pinr,args.Fuelr,args.Pinpitch,args.Mincoolant,args.Pinlayout,args.Drumcount,args.Drumdiameter,args.Drumabsorberdiameter,args.Drumabsorberinnerdiameter,args.Drumrotation]
-        #Just like above for first part
-        ps='report/results.csv'
-        oe = Path(ps).exists() and Path(ps).stat().st_size > 0
-        o=open(ps,'a+',newline='')  
-        with o as file:
-            dialect='excel'
-            vl=[]
-            file.seek(0)
-            r=1
-            if oe:
-                reader = csv.DictReader(file, dialect=dialect)
-                vl=[recast(row) for row in reader if row.get("Trial #")] # pyright: ignore[reportPossiblyUnboundVariable]
-                r = max((row["Trial #"] for row in vl if isinstance(row["Trial #"], int)), default=0) + 1
-            fnames=["Trial #","k_eff","dev"]+argnames
-
-            #Here, we write fail and '' for k_eff and dev, to show an OpenMC failure
-            fl=[r,'fail','']+argl
-
-            #Create dict of values
-            vdict=dict(zip(fnames,fl))
-    
-            #Also add new data to list of values
-            vl.append(vdict)
-            writer = csv.DictWriter(f=file, dialect=dialect,fieldnames=fnames)
-            if not oe:
-                writer.writeheader()
-            writer.writerow(vdict)
+        fl=["fail",""]+argl
         #Also, raise an error to Geo_tester or user, to inform them it failed, and what the fail was
-        raise RuntimeError(f"OpenMC run failure: {error}")
+        failed=True
+
+    #Send results to csv 
+
+    #Column headings
+    fnames=["Trial #","k_eff","dev"]+argnames
+
+    #Check if some results have already been recorded
+    ps='report/results.csv'
+    oe = Path(ps).exists() and Path(ps).stat().st_size > 0
+
+    #Open file either way
+    o=open(ps,'a+',newline='')
+
+    #Record the data
+    with o as file:
+        #Just means we can open it later in Excel
+        dialect='excel'
+
+        #Might be needed for post run calcs, but I haven't implemeneted those yet
+        vl=[]
+
+        #Setup
+        file.seek(0)
+
+        #Determine where to start
+        r=1
+        if oe:
+            #Read old data, move forward writer by one row
+            reader = csv.DictReader(file, dialect=dialect)
+            vl=[recast(row) for row in reader if row.get("Trial #")]
+            r = max((row["Trial #"] for row in vl if isinstance(row["Trial #"], int)), default=0) + 1
+        fl=[r]+fl
+
+        #Create dict of values
+        vdict=dict(zip(fnames,fl))
+
+        #Also add new data to list of values
+        vl.append(vdict)
+
+        #Setup file to be written to
+        writer = csv.DictWriter(f=file, dialect=dialect,fieldnames=fnames)
+
+        #If making from scratch, write the Column Headings
+        if not oe:
+            writer.writeheader()
+        #Write data
+        writer.writerow(vdict)
+
+
+
+
     
-
-
-
-
-
-
-            
 
 
 

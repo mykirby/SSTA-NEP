@@ -67,7 +67,9 @@ conditiongroup.add_argument("-T","--Temp",type=float,default=1000,help="Operatin
 conditiongroup.add_argument("-p","--Pressure",type=float,default=4,help="Operating Pressure in Mpa, default is 4Mpa")
 conditiongroup.add_argument("-e","--Enrichment",type=float,default=90,help="Enrichment % of fuel, default is 90")
 conditiongroup.add_argument("-go","--Geometryonly", type=str2bool, nargs='?',
-                            const=True,default=False,help="Whether to run in geometry-only mode, where the model is produced, but not run")
+                            const=True,default=False,help="Whether to run in geometry-only mode, where the model is produced, but not run. Default false")
+conditiongroup.add_argument("-vtk","--Makevtk", type=str2bool, nargs='?',
+                            const=True,default=False,help="Whether to make vtk-model of flux, default false")
 #Geometry arguments
 geometrygroup=parser.add_argument_group(title="Geometry",description="Geometry settings (cm), capitals matter here")
 geometrygroup.add_argument("-th","--Thickness",type=float,default=80,help="Thickness of the reflector surrounding the reactor, default 30")
@@ -419,9 +421,47 @@ settings.trigger_max_batches=1500
 settings.export_to_xml()
 
 
-#export the whole model as one xml
-mod=openmc.Model(geometry=geo,materials=mats,settings=settings)
-mod.export_to_model_xml()
+#Setup triggers, or not
+mvtk=args.Makevtk
+if mvtk:
+    tr=reactr
+    # Radial Flux vtk
+    r_grid = np.linspace(0.0, tr, 101)          # 100 radial rings (10 cm each)
+    phi_grid = np.linspace(0.0, 2 * np.pi, 37)    # 36 azimuthal sectors (10° each)
+    z_grid = np.linspace(0.0, 1000.0, 101)       # 100 axial layers (20 cm each)
+
+    # Create the cylindrical mesh
+    mesh = openmc.CylindricalMesh(r_grid=r_grid, phi_grid=phi_grid, z_grid=z_grid) # type: ignore
+
+    # Attach mesh to tally
+    mesh_filter = openmc.MeshFilter(mesh)
+    tallyr = openmc.Tally(name='flux_radial')
+    tallyr.filters = [mesh_filter]
+    tallyr.scores = ['flux']
+
+    #Block flux vtk
+    mesh2 = openmc.RegularMesh()
+    mesh2.lower_left = [-tr, -tr, 0.0] # pyright: ignore[reportAttributeAccessIssue]
+    mesh2.upper_right = [tr, tr, 1000.0] # pyright: ignore[reportAttributeAccessIssue]
+    td=2*tr
+    mesh2.dimension = [math.floor(td/2.5), math.floor(td/2.5), 250]  # 2.5 cm cubic voxels throughout
+
+    #attach to tally
+    mesh_filter2=openmc.MeshFilter(mesh2)
+    tallyb=openmc.Tally(name='flux_block')
+    tallyb.scores = ['flux']
+    tallyb.filters = [mesh_filter2]
+
+    #get to xml
+    tallies = openmc.Tallies([tallyr,tallyb])
+    tallies.export_to_xml()
+
+    #export the whole model as one xml
+    mod=openmc.Model(geometry=geo,materials=mats,settings=settings,tallies=tallies)
+    mod.export_to_model_xml()
+else:
+    mod=openmc.Model(geometry=geo,materials=mats,settings=settings)
+    mod.export_to_model_xml()
 
 
 
@@ -475,6 +515,29 @@ if not Go:
 
         #Data for new row
         fl=[keff,keffdev]+argl
+
+        #Do tally export if requested
+        if mvtk:
+                #Grab tallies
+                tallyr = s.get_tally(name='flux_radial')
+                mesh = tallyr.find_filter(openmc.MeshFilter).mesh
+        
+                # Export to VTK (automatically normalizes by cell volume)
+                mesh.write_data_to_vtk(
+                    filename='flux_radial.vtk',
+                    datasets={'flux': tallyr.mean.ravel(), 'std_dev': tallyr.std_dev.ravel()},
+                    volume_normalization=True
+                )
+        
+                tallyb = s.get_tally(name='flux_block')
+                mesh = tallyb.find_filter(openmc.MeshFilter).mesh
+        
+                # Export to VTK (automatically normalizes by cell volume)
+                mesh.write_data_to_vtk(
+                    filename='flux_block.vtk',
+                    datasets={'flux': tallyb.mean.ravel(), 'std_dev': tallyb.std_dev.ravel()},
+                    volume_normalization=True
+                )
         
     except Exception as error:
         #If OpenMC fails, it will be recorded here
@@ -528,6 +591,7 @@ if not Go:
             writer.writeheader()
         #Write data
         writer.writerow(vdict)
+
 
 
 

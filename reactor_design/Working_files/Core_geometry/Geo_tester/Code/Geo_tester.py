@@ -41,9 +41,10 @@ start={
 "Drumdiameter":197.5,
 "Drumabsorberdiameter":191.5,
 "Drumabsorberinnerdiameter":50,
-"Drumrotation":10,
+"Drumrotation":0,
 "Drumcenterdistance":100,
-"Geometryonly":False
+"Geometryonly":True,
+"Makevtk":False
 }
 #Increments
 
@@ -64,17 +65,18 @@ inc={
     "Drumdiameter":None,
     "Drumabsorberdiameter":None,
     "Drumabsorberinnerdiameter":None,
-    "Drumrotation":18,
+    "Drumrotation":10,
     "Drumcenterdistance":None,
-    "Geometryonly": None
+    "Geometryonly": None,
+    "Makevtk":None
 }
 
 #Count of times to iterate, meaning you will get count+1 results, as it does initial, then initial+one increment,+another increment, until it has added count increments. For count=10, it gives initial value, then 10 increments, for a total of 11 results, where starting conditions are trial #0
-count=1
+count=0
 
 
 #List of variables to iterate through
-vl=["Temp","Pressure","Enrichment","Thickness","Radius","Height","Pinr","Fuelr","Pinpitch","Mincoolant","Layout","Drumcount","Drumdiameter","Drumabsorberdiameter","Drumabsorberinnerdiameter","Drumrotation","Drumcenterdistance","Geometryonly"]
+vl=["Temp","Pressure","Enrichment","Thickness","Radius","Height","Pinr","Fuelr","Pinpitch","Mincoolant","Layout","Drumcount","Drumdiameter","Drumabsorberdiameter","Drumabsorberinnerdiameter","Drumrotation","Drumcenterdistance","Geometryonly","Makevtk"]
 
 vdict=dict(start)
 
@@ -96,7 +98,8 @@ argdict = {
     "Drumabsorberinnerdiameter":"-daid",
     "Drumrotation":"-dr",
     "Drumcenterdistance":"-dcd",
-    "Geometryonly":"-go"
+    "Geometryonly":"-go",
+    "Makevtk":"-vtk"
 }
 f=0
 el=[]
@@ -123,6 +126,20 @@ for n in range(count + 1):
         img_new=Path(f"report/images/plot{n+1}.png")
         shutil.copy(img,img_new)
         print(f"Image saved as plot{n+1}.png")
+
+        #If enabled, move vtks
+        if start["Makevtk"]:
+            vtk_rad=Path("flux_radial.vtk")
+            vtk_block=Path("flux_block.vtk")
+            vtk_fold=Path("report/vtks")
+            try:
+                vtk_fold.mkdir(parents=True,exist_ok=True)
+            except:
+                pass
+            vtk_rad_new=Path(f"report/vtks/flux_radial{n+1}.vtk")
+            vtk_block_new=Path(f"report/vtks/flux_block{n+1}.vtk")
+            shutil.copy(vtk_rad,vtk_rad_new)
+            shutil.copy(vtk_block,vtk_block_new)
     except Exception as error:
         print(f"Run number {n+1} failed, continuing")
         print(f"Error was {error}")
@@ -162,7 +179,13 @@ if not start["Geometryonly"]:
         Path("report/images").mkdir(exist_ok=False)
     except:
         pass
+    if start["Makevtk"]:
+        (rfold/"vtks").mkdir()
+        startfoldvtk=Path('report/vtks')
+        for item in startfoldvtk.iterdir():
+                shutil.copy(item,rfold / "vtks" / item.name)
     print(f"Results saved in report/run{n}")
+
             
 
 
